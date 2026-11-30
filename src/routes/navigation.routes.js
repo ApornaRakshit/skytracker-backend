@@ -35,6 +35,7 @@ router.get('/admin/navigation', requireAdmin, async (req, res, next) => {
 router.post('/admin/navigation', requireAdmin, async (req, res, next) => {
   try {
     const {
+      parent_id = null,
       label,
       url,
       menu_location = 'footer',
@@ -48,9 +49,9 @@ router.post('/admin/navigation', requireAdmin, async (req, res, next) => {
     }
 
     const [result] = await db.execute(
-      `INSERT INTO navigation_items (label, url, menu_location, target, sort_order, is_active)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [label.trim(), url.trim(), menu_location, target, Number(sort_order) || 0, is_active ? 1 : 0]
+      `INSERT INTO navigation_items (parent_id, label, url, menu_location, target, sort_order, is_active)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [parent_id || null, label.trim(), url.trim(), menu_location, target, Number(sort_order) || 0, is_active ? 1 : 0]
     );
 
     res.status(201).json({
@@ -67,7 +68,7 @@ router.post('/admin/navigation', requireAdmin, async (req, res, next) => {
 router.put('/admin/navigation/:id', requireAdmin, async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { label, url, menu_location, target, sort_order, is_active } = req.body;
+    const { parent_id = null, label, url, menu_location, target, sort_order, is_active } = req.body;
 
     if (!label?.trim() || !url?.trim()) {
       return res.status(400).json({ success: false, message: 'Label and URL are required' });
@@ -75,9 +76,10 @@ router.put('/admin/navigation/:id', requireAdmin, async (req, res, next) => {
 
     await db.execute(
       `UPDATE navigation_items
-       SET label = ?, url = ?, menu_location = ?, target = ?, sort_order = ?, is_active = ?
+       SET parent_id = ?, label = ?, url = ?, menu_location = ?, target = ?, sort_order = ?, is_active = ?
        WHERE id = ?`,
       [
+        parent_id || null,
         label.trim(),
         url.trim(),
         menu_location || 'footer',

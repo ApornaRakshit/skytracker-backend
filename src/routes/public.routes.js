@@ -1,6 +1,7 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import db from '../config/database.js';
+import { sendContactNotification } from '../utils/mailer.js';
 
 const router = express.Router();
 
@@ -102,6 +103,28 @@ router.get('/pages/:slug', async (req, res, next) => {
   }
 });
 
+// POST /api/public/visit - Record public page visitor
+router.post('/visit', async (req, res) => {
+  try {
+    const page = String(req.body?.page || '/').slice(0, 255);
+    const ip =
+      (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() ||
+      req.ip ||
+      'unknown';
+    const ua = String(req.headers['user-agent'] || '').slice(0, 200);
+    const details = JSON.stringify({ page, ip, userAgent: ua });
+
+    await db.execute(
+      `INSERT INTO activity_logs (admin_user_id, action, entity_type, details)
+       VALUES (NULL, 'visitor_visit', 'page', ?)`,
+      [details]
+    );
+    res.json({ success: true });
+  } catch {
+    res.json({ success: false });
+  }
+});
+
 // POST /api/public/contact - Submit contact form
 router.post('/contact', contactLimiter, async (req, res, next) => {
   try {
@@ -138,6 +161,8 @@ router.post('/contact', contactLimiter, async (req, res, next) => {
        VALUES (?, ?, ?, ?, 'unread')`,
       [name, email, phone, message]
     );
+
+    sendContactNotification({ name, email, message });
 
     res.status(201).json({
       success: true,

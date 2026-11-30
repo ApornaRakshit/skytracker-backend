@@ -6,6 +6,9 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 
+import path from 'path';
+import { fileURLToPath } from 'url';
+
 // Routes
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
@@ -21,9 +24,12 @@ import systemRoutes from './routes/system.routes.js';
 import homepageRoutes from './routes/homepage.routes.js';
 import aboutRoutes from './routes/about.routes.js';
 import navigationRoutes from './routes/navigation.routes.js';
+
 import { UPLOADS_DIR } from './middleware/upload.js';
-import path from 'path';
-import { fileURLToPath } from 'url';
+
+// =================================
+// INITIAL CONFIGURATION
+// =================================
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,92 +38,204 @@ const app = express();
 
 const PORT = process.env.PORT || 5000;
 
-// Validate JWT configuration
+// =================================
+// JWT CONFIGURATION VALIDATION
+// =================================
+
 if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET is missing from .env');
 }
 
-// Allowed frontend origins
-const allowedOrigins = (
-  process.env.FRONTEND_URL ||
-  'http://skytracker.com,http://localhost:5174'
-)
-  .split(',')
-  .map(origin => origin.trim());
+// =================================
+// CORS CONFIGURATION
+// =================================
 
-// Security middleware
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' }
-}));
+const allowedOrigins = [
+  'https://aiworkspace.center',
+  'https://www.aiworkspace.center',
+  'http://localhost:5173',
+  'http://localhost:5174',
 
-app.use(cors({
+  ...(process.env.FRONTEND_URL || '')
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(Boolean)
+];
+
+const corsOptions = {
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 
-    return callback(new Error('CORS origin not allowed'));
+    console.error('Blocked CORS Origin:', origin);
+
+    return callback(
+      new Error(`CORS blocked: ${origin}`)
+    );
   },
-  credentials: true
-}));
 
-// Body parsing
-app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true }));
+  credentials: true,
 
-// Cookie parsing
+  methods: [
+    'GET',
+    'POST',
+    'PUT',
+    'PATCH',
+    'DELETE',
+    'OPTIONS'
+  ],
+
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization'
+  ],
+
+  optionsSuccessStatus: 204
+};
+
+// =================================
+// SECURITY MIDDLEWARE
+// =================================
+
+app.use(
+  helmet({
+    crossOriginResourcePolicy: {
+      policy: 'cross-origin'
+    }
+  })
+);
+
+// =================================
+// CORS MIDDLEWARE
+// =================================
+
+app.use(cors(corsOptions));
+
+// Explicit OPTIONS preflight handling
+app.options(/.*/, cors(corsOptions));
+
+// =================================
+// BODY PARSING
+// =================================
+
+app.use(
+  express.json({
+    limit: '1mb'
+  })
+);
+
+app.use(
+  express.urlencoded({
+    extended: true
+  })
+);
+
+// =================================
+// COOKIE PARSER
+// =================================
+
 app.use(cookieParser());
 
-// Root API
+// =================================
+// ROOT API
+// =================================
+
 app.get('/', (req, res) => {
-  res.json({
+  res.status(200).json({
     success: true,
-    message: 'Welcome to Sky Tracker Backend API'
+    message: 'Welcome to AI Workspace Center Backend API',
+    status: 'running'
   });
 });
 
-// Static uploads & homepage/about defaults
-app.use('/uploads', express.static(UPLOADS_DIR));
+// =================================
+// STATIC FILES
+// =================================
+
+// Uploaded media
+app.use(
+  '/uploads',
+  express.static(UPLOADS_DIR)
+);
+
+// Homepage default assets
 app.use(
   '/assets/homepage-defaults',
-  express.static(path.resolve(__dirname, '../public/homepage-defaults'))
+  express.static(
+    path.resolve(
+      __dirname,
+      '../public/homepage-defaults'
+    )
+  )
 );
+
+// About default assets
 app.use(
   '/assets/about-defaults',
-  express.static(path.resolve(__dirname, '../public/about-defaults'))
+  express.static(
+    path.resolve(
+      __dirname,
+      '../public/about-defaults'
+    )
+  )
 );
 
 // =================================
 // API ROUTES
 // =================================
 
+// Health
 app.use('/api', healthRoutes);
 
+// Public website
 app.use('/api/public', publicRoutes);
 
+// Authentication
 app.use('/api/auth', authRoutes);
 
+// Admin dashboard
 app.use('/api/admin/dashboard', dashboardRoutes);
+
+// Admin settings
 app.use('/api/admin/settings', settingsRoutes);
+
+// About page
 app.use('/api', aboutRoutes);
+
+// Pages manager
 app.use('/api/admin/pages', pagesRoutes);
+
+// Clients manager
 app.use('/api/admin/clients', clientsRoutes);
+
+// Contact messages
 app.use('/api/admin/messages', messagesRoutes);
+
+// Media library
 app.use('/api/admin/media', mediaRoutes);
+
+// Admin users
 app.use('/api/admin/users', usersRoutes);
+
+// System management
 app.use('/api/admin/system', systemRoutes);
+
+// Homepage manager
 app.use('/api', homepageRoutes);
+
+// Navigation manager
 app.use('/api', navigationRoutes);
 
 // =================================
 // 404 HANDLER
-// Keep this AFTER all API routes
 // =================================
 
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: 'API route not found'
+    message: 'API route not found',
+    path: req.originalUrl
   });
 });
 
@@ -128,9 +246,32 @@ app.use((req, res) => {
 app.use((error, req, res, next) => {
   console.error('Server error:', error.message);
 
-  res.status(500).json({
+  // CORS errors
+  if (error.message.startsWith('CORS blocked:')) {
+    return res.status(403).json({
+      success: false,
+      message: 'Origin not allowed by CORS policy'
+    });
+  }
+
+  // JSON parsing errors
+  if (
+    error instanceof SyntaxError &&
+    error.status === 400 &&
+    'body' in error
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid JSON request body'
+    });
+  }
+
+  res.status(error.status || 500).json({
     success: false,
-    message: 'Internal server error'
+    message:
+      error.status && error.status < 500
+        ? error.message
+        : 'Internal server error'
   });
 });
 
@@ -139,12 +280,29 @@ app.use((error, req, res, next) => {
 // =================================
 
 app.listen(PORT, () => {
-  console.log('================================');
-  console.log('SKY TRACKER BACKEND');
-  console.log('================================');
+  console.log('====================================');
+  console.log('AI WORKSPACE CENTER BACKEND');
+  console.log('====================================');
+
   console.log(`Server: http://localhost:${PORT}`);
   console.log(`Health: http://localhost:${PORT}/api/health`);
-  console.log(`Login: http://localhost:${PORT}/api/auth/login`);
-  console.log(`Dashboard: http://localhost:${PORT}/api/admin/dashboard/stats`);
-  console.log('================================');
+
+  console.log(
+    `Login: http://localhost:${PORT}/api/auth/login`
+  );
+
+  console.log(
+    `Dashboard: http://localhost:${PORT}/api/admin/dashboard/stats`
+  );
+
+  console.log('------------------------------------');
+  console.log('Allowed Frontend Origins:');
+
+  allowedOrigins.forEach(origin => {
+    console.log(`- ${origin}`);
+  });
+
+  console.log('------------------------------------');
+  console.log('Server Status: RUNNING');
+  console.log('====================================');
 });

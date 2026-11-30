@@ -5,7 +5,10 @@ import { rateLimit } from 'express-rate-limit';
 import {
   login,
   logout,
-  getMe
+  getMe,
+  getForgotPasswordMode,
+  forgotPassword,
+  resetPassword
 } from '../controllers/auth.controller.js';
 
 import requireAdmin from '../middleware/requireAdmin.js';
@@ -26,6 +29,11 @@ const loginLimiter = rateLimit({
 
 // Public login
 router.post('/login', loginLimiter, login);
+
+// Forgot / Reset Password
+router.get('/forgot-password-mode', getForgotPasswordMode);
+router.post('/forgot-password', loginLimiter, forgotPassword);
+router.post('/reset-password', loginLimiter, resetPassword);
 
 // Logout
 router.post('/logout', logout);

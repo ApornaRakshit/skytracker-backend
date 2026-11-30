@@ -74,9 +74,20 @@ router.get('/backup/export', async (req, res, next) => {
 // PUT /api/admin/system/profile
 router.put('/profile', async (req, res, next) => {
   try {
-    const { name, currentPassword, newPassword } = req.body;
+    const { name, email, currentPassword, newPassword } = req.body;
     if (!name?.trim()) {
       return res.status(400).json({ success: false, message: 'Name is required' });
+    }
+    if (!email?.trim()) {
+      return res.status(400).json({ success: false, message: 'Email is required' });
+    }
+
+    const [dup] = await db.execute(
+      'SELECT id FROM admin_users WHERE email = ? AND id != ? LIMIT 1',
+      [email.trim(), req.admin.id]
+    );
+    if (dup.length > 0) {
+      return res.status(400).json({ success: false, message: 'Email is already in use by another admin' });
     }
 
     if (newPassword) {
@@ -89,13 +100,18 @@ router.put('/profile', async (req, res, next) => {
         return res.status(401).json({ success: false, message: 'Current password is incorrect' });
       }
       const hash = await bcrypt.hash(newPassword, 10);
-      await db.execute('UPDATE admin_users SET name = ?, password_hash = ? WHERE id = ?', [
+      await db.execute('UPDATE admin_users SET name = ?, email = ?, password_hash = ? WHERE id = ?', [
         name.trim(),
+        email.trim(),
         hash,
         req.admin.id
       ]);
     } else {
-      await db.execute('UPDATE admin_users SET name = ? WHERE id = ?', [name.trim(), req.admin.id]);
+      await db.execute('UPDATE admin_users SET name = ?, email = ? WHERE id = ?', [
+        name.trim(),
+        email.trim(),
+        req.admin.id
+      ]);
     }
 
     res.json({ success: true, message: 'Profile updated successfully' });

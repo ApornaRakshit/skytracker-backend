@@ -52,7 +52,7 @@ export const DEFAULT_ABOUT_PAGE = {
     heading_second: 'SKY TRACKER',
     subtitle: 'Innovative Solutions. Lasting Impact.',
     heading_color: '#FFFFFF',
-    accent_color: '#ED1725',
+    accent_color: '#22C55E',
     subtitle_color: '#FFFFFF',
     height: '400px',
     background_image: '/assets/about-defaults/about-hero.png',
@@ -72,7 +72,7 @@ export const DEFAULT_ABOUT_PAGE = {
       'With a passion for innovation and a commitment to excellence, we help businesses grow and make an impact.'
     ],
     text_color: '#FFFFFF',
-    icon_color: '#ED1725'
+    icon_color: '#22C55E'
   },
   what_we_do: {
     visible: true,
@@ -85,7 +85,7 @@ export const DEFAULT_ABOUT_PAGE = {
       'From nationwide retail distribution to high-impact brand activations, our team executes every campaign with precision.'
     ],
     text_color: '#FFFFFF',
-    icon_color: '#ED1725'
+    icon_color: '#22C55E'
   }
 };
 
