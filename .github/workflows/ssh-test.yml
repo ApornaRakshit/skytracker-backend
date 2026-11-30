@@ -12,12 +12,21 @@ jobs:
       - name: Configure SSH
         env:
           SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
+          SSH_PASSPHRASE: ${{ secrets.CPANEL_SSH_PASSPHRASE }}
           SSH_HOST: ${{ secrets.CPANEL_HOST }}
           SSH_PORT: ${{ secrets.CPANEL_PORT }}
         run: |
           mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
           printf '%s\n' "$SSH_KEY" > ~/.ssh/cpanel_key
           chmod 600 ~/.ssh/cpanel_key
+
+          # Remove passphrase only inside this temporary runner
+          ssh-keygen -p \
+            -P "$SSH_PASSPHRASE" \
+            -N "" \
+            -f ~/.ssh/cpanel_key
 
           ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" \
             >> ~/.ssh/known_hosts
