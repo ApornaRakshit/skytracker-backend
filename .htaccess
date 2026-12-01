@@ -3,7 +3,6 @@
 # CLOUDLINUX PASSENGER CONFIGURATION
 # AI Workspace Center - Backend API
 # ==================================================
-
 # DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION BEGIN
 
 PassengerAppRoot "/home/uttorons/api.aiworkspace.center"
