@@ -1,21 +1,67 @@
+
+# ==================================================
+# CLOUDLINUX PASSENGER CONFIGURATION
+# AI Workspace Center - Backend API
+# ==================================================
+
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION BEGIN
+
+PassengerAppRoot "/home/uttorons/api.aiworkspace.center"
+PassengerBaseURI "/"
+PassengerNodejs "/home/uttorons/nodevenv/api.aiworkspace.center/24/bin/node"
+PassengerAppType node
+PassengerStartupFile src/server.js
+
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION END
+
+
+# ==================================================
+# SECURITY CONFIGURATION
+# ==================================================
+
 # Disable directory listing
 Options -Indexes
 
-# Pass Authorization header to Node.js / Passenger (important for JWT Bearer tokens)
+
+# ==================================================
+# AUTHORIZATION HEADER
+# Pass JWT Bearer Authorization header to Express
+# ==================================================
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteCond %{HTTP:Authorization} ^(.*)
-    RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 </IfModule>
 
-# Block access to sensitive files (.env, .git, package.json, etc.)
-<FilesMatch "^\.(env|git|gitignore|htaccess)">
+
+# ==================================================
+# BLOCK SENSITIVE FILES
+# ==================================================
+
+# Protect environment files
+<FilesMatch "^\.env($|\.)">
     Require all denied
 </FilesMatch>
 
+# Protect Git configuration files
+<FilesMatch "^(\.gitignore|\.htaccess)$">
+    Require all denied
+</FilesMatch>
+
+# Protect package configuration files
 <FilesMatch "^(package\.json|package-lock\.json)$">
     Require all denied
 </FilesMatch>
 
-# Block direct access to .git directory
+# Protect log files
+<FilesMatch "\.(log)$">
+    Require all denied
+</FilesMatch>
+
+
+# ==================================================
+# BLOCK GIT DIRECTORY ACCESS
+# ==================================================
+
 RedirectMatch 404 /\.git
