@@ -112,7 +112,25 @@ router.post('/visit', async (req, res) => {
       req.ip ||
       'unknown';
     const ua = String(req.headers['user-agent'] || '').slice(0, 200);
-    const details = JSON.stringify({ page, ip, userAgent: ua });
+    const cleanIp = ip.replace(/^::ffff:/, '');
+    const isLocal = !cleanIp || cleanIp === 'unknown' || cleanIp === '::1' || cleanIp === '127.0.0.1' || cleanIp.startsWith('192.168.') || cleanIp.startsWith('10.');
+
+    let location = isLocal ? 'Localhost' : 'Unknown';
+    if (!isLocal) {
+      try {
+        const geoRes = await fetch(`http://ip-api.com/json/${encodeURIComponent(cleanIp)}?fields=status,country,city,regionName`, {
+          signal: AbortSignal.timeout(1500)
+        });
+        const geo = await geoRes.json();
+        if (geo?.status === 'success') {
+          location = [geo.city || geo.regionName, geo.country].filter(Boolean).join(', ') || 'Unknown';
+        }
+      } catch {
+        // ignore geo lookup timeout/failure
+      }
+    }
+
+    const details = JSON.stringify({ page, ip: cleanIp, location, userAgent: ua });
 
     await db.execute(
       `INSERT INTO activity_logs (admin_user_id, action, entity_type, details)

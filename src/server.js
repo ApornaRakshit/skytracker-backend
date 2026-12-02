@@ -15,6 +15,8 @@ import authRoutes from './routes/auth.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import publicRoutes from './routes/public.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
+import seoRoutes from './routes/seo.routes.js';
+import db from './config/database.js';
 import pagesRoutes from './routes/pages.routes.js';
 import clientsRoutes from './routes/clients.routes.js';
 import messagesRoutes from './routes/messages.routes.js';
@@ -199,6 +201,74 @@ app.use('/api/admin/dashboard', dashboardRoutes);
 
 // Admin settings
 app.use('/api/admin/settings', settingsRoutes);
+app.use('/api/admin/seo', seoRoutes);
+
+// Public dynamic sitemap.xml
+app.get('/sitemap.xml', async (req, res, next) => {
+  try {
+    const siteUrl = (process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`).split(',')[0].trim().replace(/\/$/, '');
+    const [settingsRows] = await db.execute("SELECT setting_value FROM site_settings WHERE setting_key = 'seo_pages'");
+    let seoPages = {};
+    if (settingsRows[0]?.setting_value) {
+      try {
+        seoPages = typeof settingsRows[0].setting_value === 'string' ? JSON.parse(settingsRows[0].setting_value) : settingsRows[0].setting_value;
+      } catch {
+        seoPages = {};
+      }
+    }
+
+    const [dbPages] = await db.execute("SELECT slug, updated_at FROM pages WHERE status = 'published'");
+    const urls = [
+      { loc: `${siteUrl}/`, path: '/', lastmod: null },
+      { loc: `${siteUrl}/about`, path: '/about', lastmod: null },
+      { loc: `${siteUrl}/clients`, path: '/clients', lastmod: null },
+      { loc: `${siteUrl}/contact`, path: '/contact', lastmod: null },
+      ...dbPages.map((p) => {
+        const path = p.slug === 'home' ? '/' : `/${p.slug}`;
+        return {
+          loc: `${siteUrl}${path}`,
+          path,
+          lastmod: p.updated_at ? new Date(p.updated_at).toISOString().split('T')[0] : null
+        };
+      })
+    ].filter((u) => !seoPages[u.path]?.noindex);
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+      .map((u) => `  <url>\n    <loc>${u.loc}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''}\n  </url>`)
+      .join('\n')}\n</urlset>`;
+
+    res.header('Content-Type', 'application/xml');
+    res.send(xml);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Public dynamic robots.txt
+app.get('/robots.txt', async (req, res, next) => {
+  try {
+    const siteUrl = (process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`).split(',')[0].trim().replace(/\/$/, '');
+    const [rows] = await db.execute("SELECT setting_value FROM site_settings WHERE setting_key = 'seo_robots'");
+    let robotsTxt = 'User-agent: *\nAllow: /\nDisallow: /admin/\n';
+    if (rows[0]?.setting_value) {
+      try {
+        const parsed = typeof rows[0].setting_value === 'string' ? JSON.parse(rows[0].setting_value) : rows[0].setting_value;
+        if (typeof parsed === 'string' && parsed.trim()) robotsTxt = parsed;
+      } catch {
+        if (typeof rows[0].setting_value === 'string' && rows[0].setting_value.trim()) {
+          robotsTxt = rows[0].setting_value;
+        }
+      }
+    }
+    if (!robotsTxt.toLowerCase().includes('sitemap:')) {
+      robotsTxt = `${robotsTxt.trimEnd()}\nSitemap: ${siteUrl}/sitemap.xml\n`;
+    }
+    res.header('Content-Type', 'text/plain');
+    res.send(robotsTxt);
+  } catch (error) {
+    next(error);
+  }
+});
 
 // About page
 app.use('/api', aboutRoutes);
@@ -279,7 +349,7 @@ app.use((error, req, res, next) => {
 // START SERVER
 // =================================
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log('====================================');
   console.log('AI WORKSPACE CENTER BACKEND');
   console.log('====================================');
@@ -305,4 +375,16 @@ app.listen(PORT, () => {
   console.log('------------------------------------');
   console.log('Server Status: RUNNING');
   console.log('====================================');
+});
+
+server.on('error', (err) => {
+  console.error('Server error:', err);
+});
+
+server.on('close', () => {
+  console.log('Server closed');
+});
+
+process.on('beforeExit', (code) => {
+  console.log('Process beforeExit with code:', code);
 });

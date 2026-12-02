@@ -6,17 +6,75 @@ import requireAdmin from '../middleware/requireAdmin.js';
 const router = express.Router();
 router.use(requireAdmin);
 
+let trashColumnReady = false;
+async function ensureTrashColumn() {
+  if (trashColumnReady) return;
+  try {
+    await db.execute('ALTER TABLE activity_logs ADD COLUMN deleted_at DATETIME NULL');
+  } catch {
+    // Column already exists
+  }
+  trashColumnReady = true;
+}
+
 // GET /api/admin/system/logs
 router.get('/logs', async (req, res, next) => {
   try {
+    await ensureTrashColumn();
+    await db.execute('DELETE FROM activity_logs WHERE deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY');
+
+    const isTrash = req.query.trash === '1';
     const [rows] = await db.execute(`
       SELECT al.*, au.name AS admin_name, au.email AS admin_email
       FROM activity_logs al
       LEFT JOIN admin_users au ON au.id = al.admin_user_id
-      ORDER BY al.created_at DESC
+      WHERE ${isTrash ? 'al.deleted_at IS NOT NULL' : 'al.deleted_at IS NULL'}
+      ORDER BY ${isTrash ? 'al.deleted_at DESC' : 'al.created_at DESC'}
       LIMIT 100
     `);
     res.json({ success: true, logs: rows });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/admin/system/logs/trash
+router.post('/logs/trash', async (req, res, next) => {
+  try {
+    await ensureTrashColumn();
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(Number).filter(Boolean) : [];
+    if (ids.length === 0) return res.status(400).json({ success: false, message: 'No log IDs provided' });
+    const placeholders = ids.map(() => '?').join(',');
+    await db.execute(`UPDATE activity_logs SET deleted_at = NOW() WHERE id IN (${placeholders})`, ids);
+    res.json({ success: true, message: 'Moved to trash' });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/admin/system/logs/restore
+router.post('/logs/restore', async (req, res, next) => {
+  try {
+    await ensureTrashColumn();
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(Number).filter(Boolean) : [];
+    if (ids.length === 0) return res.status(400).json({ success: false, message: 'No log IDs provided' });
+    const placeholders = ids.map(() => '?').join(',');
+    await db.execute(`UPDATE activity_logs SET deleted_at = NULL WHERE id IN (${placeholders})`, ids);
+    res.json({ success: true, message: 'Restored from trash' });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/admin/system/logs/delete-permanent
+router.post('/logs/delete-permanent', async (req, res, next) => {
+  try {
+    await ensureTrashColumn();
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(Number).filter(Boolean) : [];
+    if (ids.length === 0) return res.status(400).json({ success: false, message: 'No log IDs provided' });
+    const placeholders = ids.map(() => '?').join(',');
+    await db.execute(`DELETE FROM activity_logs WHERE id IN (${placeholders})`, ids);
+    res.json({ success: true, message: 'Permanently deleted' });
   } catch (error) {
     next(error);
   }
