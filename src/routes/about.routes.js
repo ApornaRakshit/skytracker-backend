@@ -180,7 +180,8 @@ router.post('/admin/pages/about/upload', requireAdmin, (req, res, next) => {
       return res.status(400).json({ success: false, message: 'No image file provided' });
     }
     try {
-      const publicUrl = `/uploads/about/${req.file.filename}`;
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const publicUrl = `${baseUrl}/uploads/about/${req.file.filename}`;
       await db.execute(
         `INSERT INTO media_files (file_name, original_name, file_path, mime_type, file_size, uploaded_by)
          VALUES (?, ?, ?, ?, ?, ?)`,

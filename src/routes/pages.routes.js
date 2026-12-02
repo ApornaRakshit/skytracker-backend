@@ -1,9 +1,32 @@
 import express from 'express';
+import sanitizeHtml from 'sanitize-html';
 import db from '../config/database.js';
 import requireAdmin from '../middleware/requireAdmin.js';
 
 const router = express.Router();
 router.use(requireAdmin);
+
+const sanitizeSectionContent = (sec) => {
+  const type = sec.section_type || 'rich_text';
+  const content = sec.content || {};
+  if (type !== 'puck' && typeof content.body === 'string') {
+    return {
+      ...content,
+      body: sanitizeHtml(content.body, {
+        allowedTags: sanitizeHtml.defaults.allowedTags.concat([
+          'img', 'h1', 'h2', 'h3', 'table', 'thead', 'tbody', 'tr', 'th', 'td'
+        ]),
+        allowedAttributes: {
+          ...sanitizeHtml.defaults.allowedAttributes,
+          img: ['src', 'alt', 'title', 'width', 'height'],
+          a: ['href', 'name', 'target', 'rel'],
+          '*': ['class']
+        }
+      })
+    };
+  }
+  return content;
+};
 
 // GET /api/admin/pages - List all pages
 router.get('/', async (req, res, next) => {
@@ -97,7 +120,7 @@ router.post('/', async (req, res, next) => {
           pageId,
           sec.section_type || 'rich_text',
           sec.section_title || '',
-          JSON.stringify(sec.content || {}),
+          JSON.stringify(sanitizeSectionContent(sec)),
           sec.sort_order ?? i,
           sec.is_visible !== false ? 1 : 0
         ]
@@ -163,7 +186,7 @@ router.put('/:id', async (req, res, next) => {
             req.params.id,
             sec.section_type || 'rich_text',
             sec.section_title || '',
-            JSON.stringify(sec.content || {}),
+            JSON.stringify(sanitizeSectionContent(sec)),
             sec.sort_order ?? i,
             sec.is_visible !== false ? 1 : 0
           ]

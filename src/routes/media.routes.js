@@ -25,7 +25,8 @@ router.post('/', upload.single('file'), async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'No file uploaded' });
     }
 
-    const filePath = `/uploads/${req.file.filename}`;
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const filePath = `${baseUrl}/uploads/${req.file.filename}`;
     const altText = req.body.alt_text?.trim() || req.file.originalname;
 
     const [result] = await db.execute(

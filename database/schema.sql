@@ -1,175 +1,326 @@
+-- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
+--
+-- Host: localhost    Database: skytracker_db
+-- ------------------------------------------------------
+-- Server version	8.0.46
 
-USE skytracker_db;
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
--- 1. Admin users
-CREATE TABLE IF NOT EXISTS admin_users (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(150) NOT NULL,
-    email VARCHAR(191) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    role ENUM('super_admin', 'admin', 'editor')
-        NOT NULL DEFAULT 'editor',
-    is_active BOOLEAN DEFAULT TRUE,
-    last_login_at DATETIME NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP
-);
+--
+-- Table structure for table `activity_logs`
+--
 
--- 2. Website settings
-CREATE TABLE IF NOT EXISTS site_settings (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    setting_key VARCHAR(191) NOT NULL UNIQUE,
-    setting_group VARCHAR(100) DEFAULT 'general',
-    setting_value JSON NOT NULL,
-    updated_by BIGINT UNSIGNED NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (updated_by) REFERENCES admin_users(id)
-        ON DELETE SET NULL
-);
+DROP TABLE IF EXISTS `activity_logs`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `activity_logs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `admin_user_id` bigint unsigned DEFAULT NULL,
+  `action` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `entity_type` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `entity_id` bigint unsigned DEFAULT NULL,
+  `details` json DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `admin_user_id` (`admin_user_id`),
+  CONSTRAINT `activity_logs_ibfk_1` FOREIGN KEY (`admin_user_id`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=209 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- 3. Website pages
-CREATE TABLE IF NOT EXISTS pages (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    title VARCHAR(255) NOT NULL,
-    slug VARCHAR(191) NOT NULL UNIQUE,
-    excerpt TEXT NULL,
-    status ENUM('draft', 'published') DEFAULT 'draft',
-    meta_title VARCHAR(255) NULL,
-    meta_description TEXT NULL,
-    published_at DATETIME NULL,
-    created_by BIGINT UNSIGNED NULL,
-    updated_by BIGINT UNSIGNED NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (created_by) REFERENCES admin_users(id)
-        ON DELETE SET NULL,
-    FOREIGN KEY (updated_by) REFERENCES admin_users(id)
-        ON DELETE SET NULL
-);
+--
+-- Dumping data for table `activity_logs`
+--
 
--- 4. Page sections
-CREATE TABLE IF NOT EXISTS page_sections (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    page_id BIGINT UNSIGNED NOT NULL,
-    section_type VARCHAR(100) NOT NULL,
-    section_title VARCHAR(255) NULL,
-    content JSON NOT NULL,
-    sort_order INT DEFAULT 0,
-    is_visible BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_page_sections_order (page_id, sort_order),
-    FOREIGN KEY (page_id) REFERENCES pages(id)
-        ON DELETE CASCADE
-);
+LOCK TABLES `activity_logs` WRITE;
+/*!40000 ALTER TABLE `activity_logs` DISABLE KEYS */;
+INSERT INTO `activity_logs` VALUES (1,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::ffff:127.0.0.1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-11-30 17:31:34'),(2,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-11-30 17:31:34'),(3,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-11-30 17:38:56'),(4,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-11-30 17:38:56'),(5,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Avast/156.0.0.0\"}','2026-12-01 03:59:50'),(6,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Avast/156.0.0.0\"}','2026-12-01 03:59:50'),(7,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Avast/156.0.0.0\"}','2026-12-01 05:19:14'),(8,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Avast/156.0.0.0\"}','2026-12-01 05:19:14'),(9,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:44:33'),(10,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:44:33'),(11,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:44:58'),(12,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:44:58'),(13,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:00'),(14,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:00'),(15,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:01'),(16,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:01'),(17,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:02'),(18,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:02'),(19,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:03'),(20,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:03'),(21,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:03'),(22,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:03'),(23,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:04'),(24,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:04'),(25,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:04'),(26,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:04'),(27,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:04'),(28,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:04'),(29,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:05'),(30,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:05'),(31,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:05'),(32,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:05'),(33,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:05'),(34,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:05'),(35,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:05'),(36,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:05'),(37,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:05'),(38,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:05'),(39,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:10'),(40,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:10'),(41,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:11'),(42,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:11'),(43,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:11'),(44,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:11'),(45,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:12'),(46,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:12'),(47,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:12'),(48,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:12'),(49,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:12'),(50,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:12'),(51,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:12'),(52,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:12'),(53,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:13'),(54,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:13'),(55,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:13'),(56,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:13'),(57,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:13'),(58,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:13'),(59,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:13'),(60,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:13'),(61,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:14'),(62,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:14'),(63,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:24'),(64,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:45:24'),(65,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/about\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:53:21'),(66,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:53:57'),(67,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:53:57'),(68,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:55:43'),(69,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:55:43'),(70,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:56:39'),(71,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:56:39'),(72,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:58:42'),(73,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:58:42'),(74,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:59:17'),(75,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 05:59:17'),(76,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:10:59'),(77,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:10:59'),(78,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:11:01'),(79,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:11:01'),(80,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1\"}','2026-12-01 06:12:21'),(81,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1\"}','2026-12-01 06:12:21'),(82,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/about\", \"userAgent\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1\"}','2026-12-01 06:15:22'),(83,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/clients\", \"userAgent\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1\"}','2026-12-01 06:15:28'),(84,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/contact\", \"userAgent\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1\"}','2026-12-01 06:15:34'),(85,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1\"}','2026-12-01 06:17:49'),(86,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1\"}','2026-12-01 06:17:49'),(87,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:27:20'),(88,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:27:20'),(89,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:27:23'),(90,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:27:23'),(91,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:30:53'),(92,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:30:53'),(93,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:31:09'),(94,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:31:09'),(95,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:31:58'),(96,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:31:58'),(97,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:32:53'),(98,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:32:53'),(99,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai-products\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:32:56'),(100,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:33:01'),(101,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai-products\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:33:06'),(102,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:33:21'),(103,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:33:21'),(104,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:33:41'),(105,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/aporna\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:33:41'),(106,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai-products\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:33:42'),(107,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:33:45'),(108,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:33:47'),(109,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai-products\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:34:37'),(110,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai-products\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:34:37'),(111,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:34:41'),(112,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:34:41'),(113,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1\"}','2026-12-01 06:35:15'),(114,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1\"}','2026-12-01 06:35:15'),(115,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:39:42'),(116,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:39:42'),(117,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:41:42'),(118,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:41:42'),(119,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:41:54'),(120,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:41:54'),(121,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:42:05'),(122,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:42:05'),(123,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:45:07'),(124,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:45:07'),(125,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:45:10'),(126,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:45:10'),(127,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:45:31'),(128,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:45:31'),(129,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:46:36'),(130,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:46:36'),(131,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:47:59'),(132,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:47:59'),(133,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:51:31'),(134,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:51:31'),(135,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:51:44'),(136,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:51:44'),(137,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:52:54'),(138,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:52:55'),(139,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:53:37'),(140,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:53:37'),(141,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:58:03'),(142,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:58:03'),(143,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:58:22'),(144,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:58:22'),(145,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:58:30'),(146,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 06:58:30'),(147,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:03:40'),(148,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:03:42'),(149,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:03:42'),(150,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:03:44'),(151,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:03:44'),(152,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:03:47'),(153,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:03:47'),(154,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:03:55'),(155,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:03:55'),(156,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:04:59'),(157,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:04:59'),(158,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:05:02'),(159,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:05:02'),(160,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:07:29'),(161,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:07:29'),(162,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:09:29'),(163,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:09:29'),(164,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:09:31'),(165,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:09:31'),(166,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:09:43'),(167,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/about\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:09:47'),(168,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/clients\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:09:50'),(169,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai-products\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:09:59'),(170,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/contact\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:05'),(171,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/contact\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:24'),(172,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/contact\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:24'),(173,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:26'),(174,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:28'),(175,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:28'),(176,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:54'),(177,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:54'),(178,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:56'),(179,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:56'),(180,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:59'),(181,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:10:59'),(182,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:11:27'),(183,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:11:27'),(184,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:03'),(185,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:03'),(186,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:05'),(187,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:05'),(188,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:06'),(189,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:06'),(190,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:07'),(191,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:07'),(192,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:09'),(193,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:09'),(194,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:54'),(195,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:12:54'),(196,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:23:37'),(197,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:23:37'),(198,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:23:40'),(199,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:26:26'),(200,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:26:26'),(201,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:27:22'),(202,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:27:22'),(203,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:27:56'),(204,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:27:56'),(205,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:28:38'),(206,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:28:38'),(207,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:29:36'),(208,NULL,'visitor_visit','page',NULL,'{\"ip\": \"::1\", \"page\": \"/ai\", \"userAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36\"}','2026-12-01 07:29:36');
+/*!40000 ALTER TABLE `activity_logs` ENABLE KEYS */;
+UNLOCK TABLES;
 
--- 5. Clients
-CREATE TABLE IF NOT EXISTS clients (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(191) NOT NULL,
-    logo_path VARCHAR(500) NULL,
-    website_url VARCHAR(500) NULL,
-    category VARCHAR(100) NULL,
-    sort_order INT DEFAULT 0,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP
-);
+--
+-- Table structure for table `admin_users`
+--
 
--- 6. Navigation items
-CREATE TABLE IF NOT EXISTS navigation_items (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    parent_id BIGINT UNSIGNED NULL,
-    label VARCHAR(150) NOT NULL,
-    url VARCHAR(500) NOT NULL,
-    menu_location ENUM('header', 'footer') DEFAULT 'footer',
-    target VARCHAR(20) DEFAULT '_self',
-    sort_order INT DEFAULT 0,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (parent_id)
-        REFERENCES navigation_items(id)
-        ON DELETE SET NULL
-);
+DROP TABLE IF EXISTS `admin_users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `admin_users` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` enum('super_admin','admin','editor') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'editor',
+  `is_active` tinyint(1) DEFAULT '1',
+  `last_login_at` datetime DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- 7. Media files
-CREATE TABLE IF NOT EXISTS media_files (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    original_name VARCHAR(255) NOT NULL,
-    file_name VARCHAR(255) NOT NULL,
-    file_path VARCHAR(500) NOT NULL,
-    mime_type VARCHAR(100) NOT NULL,
-    file_size BIGINT UNSIGNED DEFAULT 0,
-    alt_text VARCHAR(255) NULL,
-    uploaded_by BIGINT UNSIGNED NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (uploaded_by) REFERENCES admin_users(id)
-        ON DELETE SET NULL
-);
+--
+-- Dumping data for table `admin_users`
+--
 
--- 8. Contact messages
-CREATE TABLE IF NOT EXISTS contact_messages (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(150) NOT NULL,
-    email VARCHAR(191) NOT NULL,
-    phone VARCHAR(30) NULL,
-    message TEXT NOT NULL,
-    status ENUM('unread', 'read', 'replied', 'archived')
-        DEFAULT 'unread',
-    admin_notes TEXT NULL,
-    replied_at DATETIME NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_contact_status (status),
-    INDEX idx_contact_created (created_at)
-);
+LOCK TABLES `admin_users` WRITE;
+/*!40000 ALTER TABLE `admin_users` DISABLE KEYS */;
+INSERT INTO `admin_users` VALUES (1,'Sky Tracker Admin','admin@skytrackerbd.com','$2b$12$yUV3HafDjkN6hQr0r14Sh.SDLrx5cOR48.9MAqN4xRM/ueDlt9vFy','super_admin',1,'2026-12-01 13:17:52','2026-11-29 07:10:15','2026-12-01 07:17:52');
+/*!40000 ALTER TABLE `admin_users` ENABLE KEYS */;
+UNLOCK TABLES;
 
--- 9. Admin activity logs
-CREATE TABLE IF NOT EXISTS activity_logs (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    admin_user_id BIGINT UNSIGNED NULL,
-    action VARCHAR(150) NOT NULL,
-    entity_type VARCHAR(100) NULL,
-    entity_id BIGINT UNSIGNED NULL,
-    details JSON NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (admin_user_id) REFERENCES admin_users(id)
-        ON DELETE SET NULL
-);
+--
+-- Table structure for table `clients`
+--
 
--- Default website settings
-INSERT IGNORE INTO site_settings
-    (setting_key, setting_group, setting_value)
-VALUES
-('site_name', 'general', JSON_QUOTE('Sky Tracker Limited')),
-('site_logo', 'branding', JSON_QUOTE('')),
-('theme_colors', 'branding',
- JSON_OBJECT(
-    'primary', '#ED1725',
-    'background', '#000000',
-    'text', '#FFFFFF',
-    'secondary', '#171717'
- )),
-('social_links', 'social',
- JSON_OBJECT(
-    'facebook', '',
-    'instagram', '',
-    'youtube', '',
-    'whatsapp', ''
- )),
-('contact_info', 'contact',
- JSON_OBJECT(
-    'email', '',
-    'phone', '',
-    'address', ''
- )),
-('webmail_url', 'general', JSON_QUOTE(''));
+DROP TABLE IF EXISTS `clients`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `clients` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `logo_path` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `website_url` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `category` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `sort_order` int DEFAULT '0',
+  `is_active` tinyint(1) DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `clients`
+--
+
+LOCK TABLES `clients` WRITE;
+/*!40000 ALTER TABLE `clients` DISABLE KEYS */;
+INSERT INTO `clients` VALUES (8,'Star','/uploads/1795949910733-star.png',NULL,NULL,0,1,'2026-11-29 10:58:30','2026-11-29 10:58:30'),(9,'Robi','/uploads/1795949925935-robi.png',NULL,NULL,1,1,'2026-11-29 10:58:45','2026-11-29 10:58:45'),(10,'Citycel','/uploads/1795949941726-citicel.jpg',NULL,NULL,2,1,'2026-11-29 10:59:01','2026-11-29 10:59:01'),(11,'Samsung','/uploads/1795949955809-samsung.png',NULL,NULL,3,1,'2026-11-29 10:59:15','2026-11-29 10:59:15');
+/*!40000 ALTER TABLE `clients` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `contact_messages`
+--
+
+DROP TABLE IF EXISTS `contact_messages`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `contact_messages` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` enum('unread','read','replied','archived') COLLATE utf8mb4_unicode_ci DEFAULT 'unread',
+  `admin_notes` text COLLATE utf8mb4_unicode_ci,
+  `replied_at` datetime DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_contact_status` (`status`),
+  KEY `idx_contact_created` (`created_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `contact_messages`
+--
+
+LOCK TABLES `contact_messages` WRITE;
+/*!40000 ALTER TABLE `contact_messages` DISABLE KEYS */;
+INSERT INTO `contact_messages` VALUES (1,'APORNA','rakshit.aporna@gmail.com','01342325558','First message','replied',NULL,'2026-11-29 17:05:08','2026-11-29 11:04:50','2026-11-29 11:05:08');
+/*!40000 ALTER TABLE `contact_messages` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `media_files`
+--
+
+DROP TABLE IF EXISTS `media_files`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `media_files` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `original_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `file_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `file_path` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `mime_type` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `file_size` bigint unsigned DEFAULT '0',
+  `alt_text` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `uploaded_by` bigint unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `uploaded_by` (`uploaded_by`),
+  CONSTRAINT `media_files_ibfk_1` FOREIGN KEY (`uploaded_by`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=52 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `media_files`
+--
+
+LOCK TABLES `media_files` WRITE;
+/*!40000 ALTER TABLE `media_files` DISABLE KEYS */;
+INSERT INTO `media_files` VALUES (7,'Skytracker Logo with Red Marker.png','1795949209595-Skytracker_Logo_with_Red_Marker.png','/uploads/1795949209595-Skytracker_Logo_with_Red_Marker.png','image/png',283330,'Skytracker Logo with Red Marker.png',1,'2026-11-29 10:46:49'),(9,'Skytracker Red Marker Logo.png','1795949228975-Skytracker_Red_Marker_Logo.png','/uploads/1795949228975-Skytracker_Red_Marker_Logo.png','image/png',403377,'Skytracker Red Marker Logo.png',1,'2026-11-29 10:47:08'),(11,'home-logo.png','1795950749570-home-logo.png','/uploads/1795950749570-home-logo.png','image/png',813389,'home-logo.png',1,'2026-11-29 11:12:29'),(12,'Skytracker Red Marker Logo.png','1795953501347-Skytracker_Red_Marker_Logo.png','/uploads/1795953501347-Skytracker_Red_Marker_Logo.png','image/png',403377,'Skytracker Red Marker Logo.png',1,'2026-11-29 11:58:21'),(13,'Skytracker Red Marker Logo.png','1795953511733-Skytracker_Red_Marker_Logo.png','/uploads/1795953511733-Skytracker_Red_Marker_Logo.png','image/png',403377,'Skytracker Red Marker Logo.png',1,'2026-11-29 11:58:31'),(14,'Skytracker Red Marker Logo.png','1795954869919-Skytracker_Red_Marker_Logo.png','/uploads/1795954869919-Skytracker_Red_Marker_Logo.png','image/png',403377,'Skytracker Red Marker Logo.png',1,'2026-11-29 12:21:10'),(15,'meeting-1794079291412-333147045.png','1795955056423-meeting-1794079291412-333147045.png','/uploads/1795955056423-meeting-1794079291412-333147045.png','image/png',90145,'meeting-1794079291412-333147045.png',1,'2026-11-29 12:24:16'),(16,'Skytracker Red Marker Logo.png','1795955200358-Skytracker_Red_Marker_Logo.png','/uploads/1795955200358-Skytracker_Red_Marker_Logo.png','image/png',403377,'Skytracker Red Marker Logo.png',1,'2026-11-29 12:26:40'),(17,'Hero Background hero-background.png','1795964423772-d33357-Hero_Background_hero-background.png','/uploads/homepage/1795964423772-d33357-Hero_Background_hero-background.png','image/png',1743622,NULL,1,'2026-11-29 15:00:23'),(18,'Transparent Footer Skyline footer-skyline.png','1795964471733-xt2zz4-Transparent_Footer_Skyline_footer-skylin.png','/uploads/homepage/1795964471733-xt2zz4-Transparent_Footer_Skyline_footer-skylin.png','image/png',327490,NULL,1,'2026-11-29 15:01:11'),(19,'Transparent Footer Skyline footer-skyline.png','1795965073562-hwwju7-Transparent_Footer_Skyline_footer-skylin.png','/uploads/homepage/1795965073562-hwwju7-Transparent_Footer_Skyline_footer-skylin.png','image/png',327490,NULL,1,'2026-11-29 15:11:13'),(20,'Transparent Footer Skyline footer-skyline.png','1795965621315-f0szw1-Transparent_Footer_Skyline_footer-skylin.png','/uploads/homepage/1795965621315-f0szw1-Transparent_Footer_Skyline_footer-skylin.png','image/png',327490,NULL,1,'2026-11-29 15:20:21'),(21,'Hero Background hero-background.png','1795968686406-hv73co-Hero_Background_hero-background.png','/uploads/about/1795968686406-hv73co-Hero_Background_hero-background.png','image/png',1743622,NULL,1,'2026-11-29 16:11:26'),(22,'hero.png','1796017223251-hn1gfa-hero.png','/uploads/homepage/1796017223251-hn1gfa-hero.png','image/png',13057,NULL,1,'2026-11-30 05:40:23'),(23,'hero.png','1796017240724-tgnhjc-hero.png','/uploads/homepage/1796017240724-tgnhjc-hero.png','image/png',13057,NULL,1,'2026-11-30 05:40:40'),(24,'hero1.png','1796017300983-elbmu6-hero1.png','/uploads/homepage/1796017300983-elbmu6-hero1.png','image/png',1503053,NULL,1,'2026-11-30 05:41:41'),(25,'hero1.png','1796017327394-klu3zp-hero1.png','/uploads/homepage/1796017327394-klu3zp-hero1.png','image/png',1503053,NULL,1,'2026-11-30 05:42:07'),(26,'hero2.png','1796018675786-f6rry8-hero2.png','/uploads/homepage/1796018675786-f6rry8-hero2.png','image/png',1681038,NULL,1,'2026-11-30 06:04:36'),(27,'Neon Cyberpunk Skyline Banner.png','1796020075407-me59fy-Neon_Cyberpunk_Skyline_Banner.png','/uploads/homepage/1796020075407-me59fy-Neon_Cyberpunk_Skyline_Banner.png','image/png',2323668,NULL,1,'2026-11-30 06:27:56'),(28,'Futuristic AI Cityscape Over Reflective Waters.png','1796020105574-hyi048-Futuristic_AI_Cityscape_Over_Reflective_.png','/uploads/homepage/1796020105574-hyi048-Futuristic_AI_Cityscape_Over_Reflective_.png','image/png',1569822,NULL,1,'2026-11-30 06:28:25'),(29,'Futuristic AI Cityscape Over Reflective Waters.png','1796021933596-idba8k-Futuristic_AI_Cityscape_Over_Reflective_.png','/uploads/homepage/1796021933596-idba8k-Futuristic_AI_Cityscape_Over_Reflective_.png','image/png',1569822,NULL,1,'2026-11-30 06:58:53'),(30,'Neon Cyberpunk Skyline Banner.png','1796021954758-pihqf0-Neon_Cyberpunk_Skyline_Banner.png','/uploads/homepage/1796021954758-pihqf0-Neon_Cyberpunk_Skyline_Banner.png','image/png',2323668,NULL,1,'2026-11-30 06:59:14'),(31,'Neon Horizon Cyberpunk Skyline.png','1796022144854-yajgps-Neon_Horizon_Cyberpunk_Skyline.png','/uploads/homepage/1796022144854-yajgps-Neon_Horizon_Cyberpunk_Skyline.png','image/png',864783,NULL,1,'2026-11-30 07:02:24'),(32,'Neon Horizon Cyberpunk Skyline.png','1796023439709-zwssol-Neon_Horizon_Cyberpunk_Skyline.png','/uploads/homepage/1796023439709-zwssol-Neon_Horizon_Cyberpunk_Skyline.png','image/png',679742,NULL,1,'2026-11-30 07:23:59'),(33,'Neon Horizon Cyberpunk Skyline.png','1796023679779-l7w95g-Neon_Horizon_Cyberpunk_Skyline.png','/uploads/homepage/1796023679779-l7w95g-Neon_Horizon_Cyberpunk_Skyline.png','image/png',619409,NULL,1,'2026-11-30 07:27:59'),(34,'logo.png','1796024492979-1q4ypa-logo.png','/uploads/homepage/1796024492979-1q4ypa-logo.png','image/png',345114,NULL,1,'2026-11-30 07:41:33'),(35,'Neon AI Cloud Product Carousel.png','1796024575443-jrked3-Neon_AI_Cloud_Product_Carousel.png','/uploads/homepage/1796024575443-jrked3-Neon_AI_Cloud_Product_Carousel.png','image/png',1418356,NULL,1,'2026-11-30 07:42:55'),(36,'IMG-20261118-WA0000.jpg','1796109243500-hvb529-IMG-20261118-WA0000.jpg','/uploads/homepage/1796109243500-hvb529-IMG-20261118-WA0000.jpg','image/jpeg',128021,NULL,1,'2026-12-01 07:14:03'),(37,'Aporna rakshit.jpg','1796109252615-epgs6r-Aporna_rakshit.jpg','/uploads/homepage/1796109252615-epgs6r-Aporna_rakshit.jpg','image/jpeg',57244,NULL,1,'2026-12-01 07:14:12'),(38,'Futuristic AI Cityscape Over Reflective Waters.png','1796109269825-ioj5dg-Futuristic_AI_Cityscape_Over_Reflective_.png','/uploads/homepage/1796109269825-ioj5dg-Futuristic_AI_Cityscape_Over_Reflective_.png','image/png',1569822,NULL,1,'2026-12-01 07:14:29'),(39,'Futuristic AI Cityscape Over Reflective Waters.png','1796109357551-ay3pzx-Futuristic_AI_Cityscape_Over_Reflective_.png','/uploads/homepage/1796109357551-ay3pzx-Futuristic_AI_Cityscape_Over_Reflective_.png','image/png',1569822,NULL,1,'2026-12-01 07:15:57'),(40,'IMG-20261118-WA0000.jpg','1796109369892-1vxqux-IMG-20261118-WA0000.jpg','/uploads/homepage/1796109369892-1vxqux-IMG-20261118-WA0000.jpg','image/jpeg',128021,NULL,1,'2026-12-01 07:16:09'),(41,'Aporna rakshit.jpg','1796109396635-tmrhfk-Aporna_rakshit.jpg','/uploads/homepage/1796109396635-tmrhfk-Aporna_rakshit.jpg','image/jpeg',57244,NULL,1,'2026-12-01 07:16:36'),(42,'Futuristic AI Cityscape Over Reflective Waters.png','1796109486031-2pzvsy-Futuristic_AI_Cityscape_Over_Reflective_.png','/uploads/homepage/1796109486031-2pzvsy-Futuristic_AI_Cityscape_Over_Reflective_.png','image/png',1569822,NULL,1,'2026-12-01 07:18:06'),(43,'Aporna.jpg','1796109504104-eg25il-Aporna.jpg','/uploads/homepage/1796109504104-eg25il-Aporna.jpg','image/jpeg',39268,NULL,1,'2026-12-01 07:18:24'),(44,'Futuristic AI Cityscape Over Reflective Waters.png','1796109530963-3ncphi-Futuristic_AI_Cityscape_Over_Reflective_.png','/uploads/homepage/1796109530963-3ncphi-Futuristic_AI_Cityscape_Over_Reflective_.png','image/png',1569822,NULL,1,'2026-12-01 07:18:50'),(45,'Futuristic AI Cityscape Over Reflective Waters.png','1796109723731-vly83k-Futuristic_AI_Cityscape_Over_Reflective_.png','/uploads/homepage/1796109723731-vly83k-Futuristic_AI_Cityscape_Over_Reflective_.png','image/png',1569822,NULL,1,'2026-12-01 07:22:03'),(46,'Futuristic AI Cityscape Over Reflective Waters.png','1796109738765-elmwnt-Futuristic_AI_Cityscape_Over_Reflective_.png','/uploads/homepage/1796109738765-elmwnt-Futuristic_AI_Cityscape_Over_Reflective_.png','image/png',1569822,NULL,1,'2026-12-01 07:22:18'),(47,'Futuristic AI Cityscape Over Reflective Waters.png','1796109761522-lxs8gy-Futuristic_AI_Cityscape_Over_Reflective_.png','/uploads/homepage/1796109761522-lxs8gy-Futuristic_AI_Cityscape_Over_Reflective_.png','image/png',1569822,NULL,1,'2026-12-01 07:22:41'),(48,'Aporna rakshit.jpg','1796110012808-fri9nf-Aporna_rakshit.jpg','/uploads/homepage/1796110012808-fri9nf-Aporna_rakshit.jpg','image/jpeg',57244,NULL,1,'2026-12-01 07:26:52'),(49,'Aporna rakshit.jpg','1796110024969-xiwbk4-Aporna_rakshit.jpg','/uploads/homepage/1796110024969-xiwbk4-Aporna_rakshit.jpg','image/jpeg',57244,NULL,1,'2026-12-01 07:27:04'),(50,'Aporna rakshit.jpg','1796110068873-mvnpt9-Aporna_rakshit.jpg','/uploads/homepage/1796110068873-mvnpt9-Aporna_rakshit.jpg','image/jpeg',57244,NULL,1,'2026-12-01 07:27:48'),(51,'Aporna.jpg','1796110168512-6fr8fv-Aporna.jpg','/uploads/homepage/1796110168512-6fr8fv-Aporna.jpg','image/jpeg',39268,NULL,1,'2026-12-01 07:29:28');
+/*!40000 ALTER TABLE `media_files` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `navigation_items`
+--
+
+DROP TABLE IF EXISTS `navigation_items`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `navigation_items` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `parent_id` bigint unsigned DEFAULT NULL,
+  `label` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `url` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `menu_location` enum('header','footer') COLLATE utf8mb4_unicode_ci DEFAULT 'footer',
+  `target` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT '_self',
+  `sort_order` int DEFAULT '0',
+  `is_active` tinyint(1) DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `parent_id` (`parent_id`),
+  CONSTRAINT `navigation_items_ibfk_1` FOREIGN KEY (`parent_id`) REFERENCES `navigation_items` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `navigation_items`
+--
+
+LOCK TABLES `navigation_items` WRITE;
+/*!40000 ALTER TABLE `navigation_items` DISABLE KEYS */;
+INSERT INTO `navigation_items` VALUES (7,NULL,'Home','/','header','_self',1,1,'2026-11-29 14:52:43','2026-11-30 07:49:58'),(8,NULL,'About Us','/about','header','_self',2,1,'2026-11-29 14:52:43','2026-11-30 07:49:58'),(9,NULL,'Clients','/clients','header','_self',3,1,'2026-11-29 14:52:43','2026-11-29 14:52:43'),(11,NULL,'Contact','/contact','header','_self',5,1,'2026-11-29 14:52:43','2026-11-29 14:52:43'),(12,NULL,'AI Products','/ai-products','header','_blank',4,1,'2026-11-30 06:32:03','2026-11-30 06:32:03'),(13,12,'AI','/ai','header','_self',5,1,'2026-11-30 07:51:10','2026-11-30 07:51:10');
+/*!40000 ALTER TABLE `navigation_items` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `page_sections`
+--
+
+DROP TABLE IF EXISTS `page_sections`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `page_sections` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `page_id` bigint unsigned NOT NULL,
+  `section_type` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `section_title` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `content` json NOT NULL,
+  `sort_order` int DEFAULT '0',
+  `is_visible` tinyint(1) DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_page_sections_order` (`page_id`,`sort_order`),
+  CONSTRAINT `page_sections_ibfk_1` FOREIGN KEY (`page_id`) REFERENCES `pages` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `page_sections`
+--
+
+LOCK TABLES `page_sections` WRITE;
+/*!40000 ALTER TABLE `page_sections` DISABLE KEYS */;
+INSERT INTO `page_sections` VALUES (6,4,'rich_text','Contact Us','{\"body\": \"Reach out to us for business inquiries, partnership opportunities, and project discussions.\"}',0,1,'2026-12-01 05:42:16','2026-12-01 05:42:16'),(7,3,'rich_text','About Us','{\"body\": \"Sky Tracker Limited is a leading event activation, brand promotion, and distribution company in Bangladesh.\"}',0,1,'2026-12-01 05:42:54','2026-12-01 05:42:54');
+/*!40000 ALTER TABLE `page_sections` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pages`
+--
+
+DROP TABLE IF EXISTS `pages`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pages` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `slug` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `excerpt` text COLLATE utf8mb4_unicode_ci,
+  `status` enum('draft','published') COLLATE utf8mb4_unicode_ci DEFAULT 'draft',
+  `meta_title` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `meta_description` text COLLATE utf8mb4_unicode_ci,
+  `published_at` datetime DEFAULT NULL,
+  `created_by` bigint unsigned DEFAULT NULL,
+  `updated_by` bigint unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`),
+  KEY `created_by` (`created_by`),
+  KEY `updated_by` (`updated_by`),
+  CONSTRAINT `pages_ibfk_1` FOREIGN KEY (`created_by`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `pages_ibfk_2` FOREIGN KEY (`updated_by`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pages`
+--
+
+LOCK TABLES `pages` WRITE;
+/*!40000 ALTER TABLE `pages` DISABLE KEYS */;
+INSERT INTO `pages` VALUES (3,'About Us','about','About AI WORKSPACE CENTER— Event Activation & Distribution','published','','','2026-11-29 17:26:37',NULL,1,'2026-11-29 11:26:37','2026-12-01 05:42:54'),(4,'Contact Us','contact','Get in touch with AI WORKSPACE CENTER','published','','','2026-11-29 17:26:37',NULL,1,'2026-11-29 11:26:37','2026-12-01 05:42:16');
+/*!40000 ALTER TABLE `pages` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `site_settings`
+--
+
+DROP TABLE IF EXISTS `site_settings`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `site_settings` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `setting_key` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `setting_group` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT 'general',
+  `setting_value` json NOT NULL,
+  `updated_by` bigint unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `setting_key` (`setting_key`),
+  KEY `updated_by` (`updated_by`),
+  CONSTRAINT `site_settings_ibfk_1` FOREIGN KEY (`updated_by`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `site_settings`
+--
+
+LOCK TABLES `site_settings` WRITE;
+/*!40000 ALTER TABLE `site_settings` DISABLE KEYS */;
+INSERT INTO `site_settings` VALUES (1,'site_name','general','\"Sky Tracker Limited\"',NULL,'2026-11-29 06:54:18','2026-11-29 06:54:18'),(2,'site_logo','branding','\"\"',NULL,'2026-11-29 06:54:18','2026-11-29 06:54:18'),(3,'theme_colors','branding','{\"text\": \"#FFFFFF\", \"primary\": \"#ED1725\", \"secondary\": \"#171717\", \"background\": \"#000000\"}',NULL,'2026-11-29 06:54:18','2026-11-29 06:54:18'),(4,'social_links','social','{\"youtube\": \"\", \"facebook\": \"\", \"whatsapp\": \"\", \"instagram\": \"\"}',NULL,'2026-11-29 06:54:18','2026-11-29 06:54:18'),(5,'contact_info','contact','{\"email\": \"\", \"phone\": \"\", \"address\": \"\"}',NULL,'2026-11-29 06:54:18','2026-11-29 06:54:18'),(6,'webmail_url','general','\"\"',NULL,'2026-11-29 06:54:18','2026-11-29 06:54:18'),(7,'homepage','homepage','{\"hero\": {\"height\": \"72vh\", \"heading\": \"SKY TRACKER\", \"tagline\": \"Your Brand. Our Commitment.\", \"visible\": true, \"features\": [{\"title\": \"Instant Activation\", \"subtitle\": \"Get started in minutes\"}, {\"title\": \"Secure & Trusted\", \"subtitle\": \"Your data is safe with us\"}, {\"title\": \"24/7 Support\", \"subtitle\": \"Always here to help\"}, {\"title\": \"Best Partner\", \"subtitle\": \"Grow together with us\"}], \"font_size\": 52, \"badge_text\": \"Authorized Reseller\", \"highlights\": [\"100% Genuine\", \"Instant Access\", \"Best Price\"], \"subheading\": \"EVENT ACTIVATION | DISTRIBUTION\", \"text_align\": \"center\", \"text_color\": \"#FFFFFF\", \"description\": \"\", \"font_weight\": 800, \"left_offset\": \"5%\", \"right_image\": \"/uploads/homepage/1796024575443-jrked3-Neon_AI_Cloud_Product_Carousel.png\", \"accent_color\": \"#22C55E\", \"main_heading\": \"Premium AI Products\", \"show_heading\": true, \"show_tagline\": true, \"trust_points\": [{\"id\": \"tp1\", \"icon\": \"check\", \"text\": \"100% Genuine\", \"is_active\": true, \"sort_order\": 0}, {\"id\": \"tp2\", \"icon\": \"check\", \"text\": \"Instant Access\", \"is_active\": true, \"sort_order\": 1}, {\"id\": \"tp3\", \"icon\": \"check\", \"text\": \"Best Price\", \"is_active\": true, \"sort_order\": 2}], \"heading_color\": \"#FFFFFF\", \"overlay_color\": \"#000000\", \"tagline_color\": \"#FFFFFF\", \"image_position\": \"right\", \"vertical_align\": \"center\", \"background_size\": \"cover\", \"cta_primary_url\": \"/clients\", \"mobile_bg_image\": \"\", \"overlay_opacity\": 0.25, \"primary_cta_url\": \"/products\", \"background_color\": \"#000000\", \"background_image\": \"/uploads/homepage/1796021933596-idba8k-Futuristic_AI_Cityscape_Over_Reflective_.png\", \"cta_primary_text\": \"Explore Services\", \"desktop_bg_image\": \"/uploads/homepage/1796020105574-hyi048-Futuristic_AI_Cityscape_Over_Reflective_.png\", \"primary_cta_text\": \"Explore AI Products →\", \"subheading_color\": \"#22C55E\", \"cta_secondary_url\": \"/contact\", \"highlight_heading\": \"for a Smarter Tomorrow\", \"mobile_side_image\": \"\", \"secondary_cta_url\": \"#video\", \"background_visible\": true, \"cta_secondary_text\": \"Contact Us\", \"desktop_side_image\": \"/uploads/homepage/1796018675786-f6rry8-hero2.png\", \"secondary_cta_text\": \"Watch Video\", \"background_position_x\": \"center\", \"background_position_y\": \"center\"}, \"footer\": {\"visible\": true, \"logo_url\": \"\", \"alignment\": \"center\", \"text_color\": \"#FFFFFF\", \"description\": \"\", \"skyline_image\": \"/uploads/homepage/1796020075407-me59fy-Neon_Cyberpunk_Skyline_Banner.png\", \"copyright_text\": \"Sky Tracker Limited © website 2012\", \"show_navigation\": true, \"skyline_visible\": true, \"background_color\": \"#ED1725\", \"background_image\": \"\", \"copyright_bg_color\": \"#000000\"}, \"header\": {\"cta_url\": \"/contact\", \"tagline\": \"\", \"visible\": true, \"cta_text\": \"Get Started →\", \"logo_url\": \"/uploads/homepage/1796024492979-1q4ypa-logo.png\", \"show_cta\": true, \"logo_width\": 180, \"text_color\": \"#1E293B\", \"logo_height\": 60, \"show_search\": true, \"active_color\": \"#2563EB\", \"border_color\": \"#1f1f23\", \"company_name\": \"\", \"show_tagline\": true, \"logo_position\": \"left\", \"logo_alignment\": \"left\", \"background_color\": \"#000000\", \"show_company_name\": true}, \"social\": {\"order\": [\"facebook\", \"instagram\", \"youtube\", \"whatsapp\"], \"visible\": true, \"youtube\": \"https://youtube.com\", \"facebook\": \"https://facebook.com\", \"whatsapp\": \"https://whatsapp.com\", \"icon_size\": 16, \"instagram\": \"https://instagram.com\"}, \"skyline\": {\"width\": \"100%\", \"height\": 110, \"visible\": true, \"alignment\": \"center\", \"image_url\": \"/uploads/homepage/1796023679779-l7w95g-Neon_Horizon_Cyberpunk_Skyline.png\", \"background_color\": \"#000000\", \"vertical_position\": \"bottom\"}}',1,'2026-11-29 09:47:23','2026-11-30 07:44:42'),(20,'about_page','pages','{\"quote_1\": \"He believes that Event and Communication are the most powerful marketing tool for any organization.\", \"quote_2\": \"\\\"Sky Tracker Ltd is here to actively contribute in a dynamic environment to build a positive reputation and image through quality service.\\\"\", \"motto_text\": \"ALL OUR IDEAS ARE BIG EVEN THE SMALL ONES!\", \"team_title\": \"The Team\", \"team_para_1\": \"We are young enthusiasts motivated to deliver effectively & efficiently\", \"team_para_2\": \"Our focus is on developing your brand through meaningful and powerful engagements\", \"team_para_3\": \"All our ideas are BIG...\\n...even the small ones\", \"accent_color\": \"#ED1725\", \"leader_image\": \"/uploads/1795955056423-meeting-1794079291412-333147045.png\", \"watermark_text\": \"About Us\", \"background_color\": \"#3a3a3c\", \"leader_last_name\": \"Alan\", \"leader_first_name\": \"Doza\"}',1,'2026-11-29 12:21:13','2026-11-29 12:32:06'),(44,'about_page_v2','pages','{\"general\": {\"seo_title\": \"About Us | Sky Tracker BD\", \"content_width\": \"1200px\", \"section_spacing\": 64, \"background_color\": \"#000000\", \"meta_description\": \"Learn about Sky Tracker Limited - Event Activation & Distribution.\"}, \"about_hero\": {\"height\": \"400px\", \"visible\": true, \"subtitle\": \"Innovative Solutions. Lasting Impact.\", \"accent_color\": \"#22C55E\", \"heading_color\": \"#FFFFFF\", \"heading_first\": \"ABOUT\", \"heading_second\": \"SKY TRACKER\", \"subtitle_color\": \"#FFFFFF\", \"overlay_opacity\": 0.35, \"background_image\": \"/uploads/about/1795968686406-hv73co-Hero_Background_hero-background.png\", \"show_diagonal_accent\": true, \"background_position_x\": \"right\", \"background_position_y\": \"center\"}, \"what_we_do\": {\"icon\": \"Lightbulb\", \"order\": 2, \"heading\": \"WHAT WE DO\", \"visible\": true, \"image_url\": \"\", \"icon_color\": \"#22C55E\", \"paragraphs\": [\"We specialize in event activation, brand distribution and creative marketing solutions that help our clients achieve their goals.\", \"From nationwide retail distribution to high-impact brand activations, our team executes every campaign with precision.\"], \"text_color\": \"#FFFFFF\"}, \"who_we_are\": {\"icon\": \"Target\", \"order\": 1, \"heading\": \"WHO WE ARE\", \"visible\": true, \"image_url\": \"\", \"icon_color\": \"#22C55E\", \"paragraphs\": [\"Sky Tracker is a leading event activation and distribution company, dedicated to delivering creative and effective solutions that connect brands with their audience.\", \"With a passion for innovation and a commitment to excellence, we help businesses grow and make an impact.\"], \"text_color\": \"#FFFFFF\"}}',1,'2026-11-29 16:11:29','2026-11-30 07:42:56'),(64,'clients','clients','{\"watermark\": \"PARTNERS\", \"trusted_label\": \"TRUSTED PARTNERS\", \"heading_prefix\": \"OUR\", \"portfolio_label\": \"PARTNER PORTFOLIO\", \"breadcrumb_label\": \"Partners\", \"heading_highlight\": \"PARTNERS\"}',1,'2026-12-01 04:02:34','2026-12-01 04:02:34');
+/*!40000 ALTER TABLE `site_settings` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-01 14:08:09

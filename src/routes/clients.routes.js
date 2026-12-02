@@ -27,7 +27,7 @@ router.post('/', upload.single('logo'), async (req, res, next) => {
     }
 
     const logoPath = req.file
-      ? `/uploads/${req.file.filename}`
+      ? `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`
       : bodyLogoPath || null;
 
     const [result] = await db.execute(
@@ -81,7 +81,7 @@ router.put('/:id', upload.single('logo'), async (req, res, next) => {
     }
 
     const logoPath = req.file
-      ? `/uploads/${req.file.filename}`
+      ? `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`
       : bodyLogoPath !== undefined
         ? bodyLogoPath
         : existing[0].logo_path;

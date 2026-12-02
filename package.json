@@ -21,7 +21,8 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
     "mysql2": "^3.24.6",
-    "nodemailer": "^10.6.2"
+    "nodemailer": "^10.6.2",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
