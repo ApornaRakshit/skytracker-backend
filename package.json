@@ -2,7 +2,7 @@
   "name": "skytracker-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Sky Tracker BD Backend API",
+  "description": "AI Workspace Center Backend API",
   "main": "src/server.js",
   "type": "module",
   "scripts": {

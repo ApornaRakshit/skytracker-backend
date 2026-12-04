@@ -155,6 +155,9 @@ router.put('/:id', async (req, res, next) => {
       .replace(/[^a-z0-9-]+/g, '-')
       .replace(/^-|-$/g, '');
 
+    const [oldRows] = await db.execute('SELECT slug FROM pages WHERE id = ?', [req.params.id]);
+    const oldSlug = oldRows[0]?.slug || '';
+
     const publishedAt = status === 'published' ? new Date() : null;
 
     await db.execute(
@@ -174,6 +177,10 @@ router.put('/:id', async (req, res, next) => {
         req.params.id
       ]
     );
+
+    if (oldSlug && cleanSlug && oldSlug !== cleanSlug) {
+      await db.execute('UPDATE navigation_items SET url = ? WHERE url = ?', [`/${cleanSlug}`, `/${oldSlug}`]).catch(() => {});
+    }
 
     if (Array.isArray(sections)) {
       await db.execute('DELETE FROM page_sections WHERE page_id = ?', [req.params.id]);

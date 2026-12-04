@@ -189,7 +189,7 @@ router.post('/:id/reply', async (req, res, next) => {
     });
 
     await transporter.sendMail({
-      from: `"${mail.from_name || 'Sky Tracker BD'}" <${mail.from_email || mail.smtp_user}>`,
+      from: `"${mail.from_name || 'AI Workspace Center'}" <${mail.from_email || mail.smtp_user}>`,
       to: contact.email,
       subject: (subject || `Re: Inquiry from ${contact.name}`).trim(),
       text: message.trim()

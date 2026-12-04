@@ -40,7 +40,7 @@ const router = express.Router();
 
 export const DEFAULT_ABOUT_PAGE = {
   general: {
-    seo_title: 'About Us | Sky Tracker BD',
+    seo_title: 'About Us | AI Workspace Center',
     meta_description: 'Learn about Sky Tracker Limited - Event Activation & Distribution.',
     background_color: '#000000',
     content_width: '1200px',

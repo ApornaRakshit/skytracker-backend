@@ -35,7 +35,7 @@ export async function sendPasswordResetEmail({ to, resetUrl }) {
     throw new Error('SMTP server is not configured.');
   }
   const transporter = createTransporter(mail);
-  const fromName = mail.from_name || 'Sky Tracker BD';
+  const fromName = mail.from_name || 'AI Workspace Center';
   const fromEmail = mail.from_email || mail.smtp_user;
 
   await transporter.sendMail({
@@ -66,7 +66,7 @@ export async function sendContactNotification({ name, email, message }) {
 
     const transporter = createTransporter(mail);
 
-    const fromName = mail.from_name || 'Sky Tracker BD';
+    const fromName = mail.from_name || 'AI Workspace Center';
     const fromEmail = mail.from_email || mail.smtp_user;
 
     await transporter.sendMail({
