@@ -27,6 +27,7 @@ import homepageRoutes from './routes/homepage.routes.js';
 import aboutRoutes from './routes/about.routes.js';
 import navigationRoutes from './routes/navigation.routes.js';
 
+import appConfig, { isOriginAllowed } from './config/appConfig.js';
 import { UPLOADS_DIR } from './middleware/upload.js';
 
 // =================================
@@ -37,8 +38,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set('trust proxy', 1);
 
-const PORT = process.env.PORT || 5000;
+const PORT = appConfig.port;
 
 // =================================
 // JWT CONFIGURATION VALIDATION
@@ -49,24 +51,14 @@ if (!process.env.JWT_SECRET) {
 }
 
 // =================================
-// CORS CONFIGURATION
+// CORS CONFIGURATION (driven by .env via appConfig)
 // =================================
 
-const allowedOrigins = [
-  'https://aiworkspace.center',
-  'https://www.aiworkspace.center',
-  'http://localhost:5173',
-  'http://localhost:5174',
-
-  ...(process.env.FRONTEND_URL || '')
-    .split(',')
-    .map(origin => origin.trim())
-    .filter(Boolean)
-];
+const allowedOrigins = appConfig.allowedOrigins;
 
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (isOriginAllowed(origin)) {
       return callback(null, true);
     }
 
@@ -206,7 +198,7 @@ app.use('/api/admin/seo', seoRoutes);
 // Public dynamic sitemap.xml
 app.get('/sitemap.xml', async (req, res, next) => {
   try {
-    const siteUrl = (process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`).split(',')[0].trim().replace(/\/$/, '');
+    const siteUrl = appConfig.primaryFrontendUrl || `${req.protocol}://${req.get('host')}`;
     const [settingsRows] = await db.execute("SELECT setting_value FROM site_settings WHERE setting_key = 'seo_pages'");
     let seoPages = {};
     if (settingsRows[0]?.setting_value) {
@@ -247,7 +239,7 @@ app.get('/sitemap.xml', async (req, res, next) => {
 // Public dynamic robots.txt
 app.get('/robots.txt', async (req, res, next) => {
   try {
-    const siteUrl = (process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`).split(',')[0].trim().replace(/\/$/, '');
+    const siteUrl = appConfig.primaryFrontendUrl || `${req.protocol}://${req.get('host')}`;
     const [rows] = await db.execute("SELECT setting_value FROM site_settings WHERE setting_key = 'seo_robots'");
     let robotsTxt = 'User-agent: *\nAllow: /\nDisallow: /admin/\n';
     if (rows[0]?.setting_value) {

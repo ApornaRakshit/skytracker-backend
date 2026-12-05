@@ -5,20 +5,8 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 import db from '../config/database.js';
+import appConfig, { getClearCookieOptions, getCookieOptions } from '../config/appConfig.js';
 import { getMailConfig, sendPasswordResetEmail } from '../utils/mailer.js';
-
-const COOKIE_NAME = 'skytracker_admin';
-const TOKEN_LIFETIME = 8 * 60 * 60 * 1000;
-
-function cookieOptions() {
-  return {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    maxAge: TOKEN_LIFETIME,
-    path: '/'
-  };
-}
 
 // =================================
 // ADMIN LOGIN
@@ -82,11 +70,12 @@ export async function login(req, res, next) {
       [admin.id]
     );
 
-    res.cookie(COOKIE_NAME, token, cookieOptions());
+    res.cookie(appConfig.cookieName, token, getCookieOptions(req));
 
     return res.status(200).json({
       success: true,
       message: 'Login successful',
+      token,
       admin: {
         id: admin.id,
         name: admin.name,
@@ -105,12 +94,7 @@ export async function login(req, res, next) {
 // =================================
 
 export function logout(req, res) {
-  res.clearCookie(COOKIE_NAME, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    path: '/'
-  });
+  res.clearCookie(appConfig.cookieName, getClearCookieOptions(req));
 
   return res.status(200).json({
     success: true,
@@ -175,7 +159,7 @@ export async function forgotPassword(req, res, next) {
       process.env.JWT_SECRET,
       { expiresIn: '15m' }
     );
-    const origin = req.headers.origin || process.env.FRONTEND_URL || 'http://localhost:5174';
+    const origin = req.headers.origin || appConfig.primaryFrontendUrl || `${req.protocol}://${req.get('host')}`;
     const resetUrl = `${origin.replace(/\/+$/, '')}/admin/login?reset_token=${encodeURIComponent(token)}`;
     await sendPasswordResetEmail({ to: rows[0].email, resetUrl });
 

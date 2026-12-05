@@ -1,9 +1,15 @@
 
 import jwt from 'jsonwebtoken';
 import db from '../config/database.js';
+import appConfig from '../config/appConfig.js';
 
 async function requireAdmin(req, res, next) {
-  const token = req.cookies?.skytracker_admin;
+  const authHeader = req.headers.authorization;
+  const bearerToken =
+    typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+      ? authHeader.slice(7).trim()
+      : '';
+  const token = req.cookies?.[appConfig.cookieName] || bearerToken;
 
   if (!token) {
     return res.status(401).json({
